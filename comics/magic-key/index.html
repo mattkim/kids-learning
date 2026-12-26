@@ -2,64 +2,184 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mech Trainer · Finding the Magic Key | Kids Learning</title>
 <style>
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:#0b1224;color:white;font:16px system-ui;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh}
-header,nav{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 12px;background:#131f38}
-a,button{font:700 16px system-ui;display:grid;place-items:center;min-height:44px;color:white;text-decoration:none;padding:0 12px;border:none;border-radius:12px;background:#263958;cursor:pointer}
+header,nav,.modes{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 12px;background:#131f38}
+a,button{font:700 16px system-ui;display:grid;place-items:center;min-height:44px;color:white;text-decoration:none;padding:0 12px;border:0;border-radius:12px;background:#263958;cursor:pointer}
 button:disabled{opacity:.42;cursor:default}
 a:hover,button:hover:enabled{background:#375480}
 h1{font-size:16px;margin:0;text-align:center}
-main{display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr);place-items:center;min-height:0;overflow:hidden;position:relative}
-img{width:100%;height:100%;min-height:0;min-width:0;object-fit:contain;touch-action:pan-y pinch-zoom}
+.modes{justify-content:center;padding:0 8px 7px}
+.modes button{min-height:38px;font-size:15px;border-radius:9px}
+.modes button[aria-pressed=true],#next,.gold{background:#ffd165;color:#192341}
+.modes button[aria-pressed=true]:hover,#next:hover,.gold:hover:enabled{background:#ffe594}
+main{min-height:0;display:grid;place-items:center;overflow:hidden;position:relative;container-type:size}
+#sheet{position:relative;aspect-ratio:2/3;width:min(100vw,calc((100dvh - 160px)*.66666667));touch-action:pan-y pinch-zoom}
+@supports(width:1cqh){#sheet{width:min(100cqw,66.6666667cqh)}}
+#page,#type,#targets{position:absolute;inset:0;width:100%;height:100%}
+img{display:block;user-select:none;-webkit-user-drag:none}
+#type{pointer-events:none}
+#targets button{position:absolute;background:transparent;padding:0;min-height:0;min-width:0;border-radius:8px;touch-action:pan-y pinch-zoom}
+#targets button:focus-visible,#targets button:hover{outline:2px solid #45c8ff;outline-offset:2px}
+#status{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:95%;background:#131f38;padding:8px 12px;border-radius:9px;text-align:center}
+#status:empty{display:none}
 nav{justify-content:center;gap:clamp(6px,3vw,30px);padding-bottom:max(8px,env(safe-area-inset-bottom))}
-button{min-width:92px}
-#next{background:#ffd165;color:#192341}
-#next:hover{background:#ffe594}
+nav button{min-width:92px}
 output{min-width:72px;text-align:center;font-weight:bold;font-variant-numeric:tabular-nums}
-@media(max-width:550px){h1{font-size:14px}a,button{font-size:14px;padding:0 9px}header{padding:4px 8px}}
-@media(orientation:landscape) and (max-height:600px){body{display:block;height:auto}img{height:auto;max-width:850px}nav{position:sticky;bottom:0}}
+dialog{background:#14223e;color:white;border:1px solid #63789a;border-radius:18px;max-height:92dvh;width:min(92vw,540px);padding:14px}
+dialog::backdrop{background:rgba(5,10,22,.83)}
+#focus{position:relative;overflow:hidden;margin:10px auto 20px;max-width:100%;background:white;border-radius:10px}
+#focus img{position:absolute;max-width:none;height:auto}
+#speech{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:12px auto}
+#speech button{font-size:20px;padding:6px 12px;background:#fff;color:#14223e}
+#speech button:hover{background:#b7dbff}
+#guide{line-height:1.55}
+#guide p{margin:10px 0}
+#guide b{color:#ffd165}
+h2{margin:0;font-size:20px}
+.actions{display:flex;justify-content:center;gap:10px}
+#tip{text-align:center;margin:0 0 8px;color:#c0d5f5;font-size:14px}
+#dismiss{display:block;margin:12px auto 0;min-width:115px}
+@media(max-width:550px){h1{font-size:14px}a,button{font-size:14px;padding:0 9px}header{padding:4px 8px}.modes button{font-size:14px}}
+@media(orientation:landscape) and (max-height:600px){body{display:block;height:auto}main{display:block;container-type:normal}#sheet{width:min(100%,850px);margin:auto}nav{position:sticky;bottom:0}}
 </style>
 </head>
 <body>
-<header><a href="../../index.html#comics">‹ Home</a><h1>Finding the Magic Key</h1><a href="book.pdf" download="Mech-Trainer-Finding-the-Magic-Key.pdf" aria-label="Download PDF">PDF ↓</a></header>
-<main><img id="page" src="1.jpg" alt="Mech Trainer, Finding the Magic Key by Oliver Kim"></main>
+<div>
+<header><a href="../../index.html#comics">‹ Home</a><h1>Finding the Magic Key</h1><a id="download" href="book.pdf" download="Mech-Trainer-Finding-the-Magic-Key.pdf" aria-label="Download plain PDF">PDF ↓</a></header>
+<div class="modes" role="group" aria-label="Reading mode">
+<button id="plain" aria-pressed="true">Plain</button>
+<button id="help" aria-pressed="false">Reading Help</button>
+<button id="key" hidden aria-label="How to read the marks">?</button>
+</div>
+</div>
+<main>
+<div id="sheet">
+<img id="page" src="1.jpg" alt="Mech Trainer, Finding the Magic Key by Oliver Kim">
+<img id="type" hidden alt="">
+<div id="targets" hidden></div>
+</div>
+<div role="status" id="status"></div>
+</main>
 <nav aria-label="Comic pages">
 <button id="prev" disabled>‹ Back</button><output aria-live="polite">1 / 11</output><button id="next">Next ›</button>
 </nav>
+<dialog id="zoom" aria-label="Reading help">
+<div id="guide" hidden>
+<h2>How to read the marks</h2>
+<p>Tap any speech bubble or caption to make it bigger. Tap a word in the enlarged view to hear it.</p>
+<p><b>ā</b> A bar means a long vowel. Say its name.</p>
+<p><b>Small letters</b> stay quiet. Read underlined letters together.</p>
+<p><b>●</b> Stretch the sound. <b>▸</b> Say it quickly. Move from left to right.</p>
+<p><b>Hints above letters</b> show special sounds. The two o’s with a curved mark sound like the vowel in <i>book</i>. Plain <b>oo</b> sounds like the vowel in <i>moon</i>.</p>
+</div>
+<div id="detail">
+<div id="focus"><img id="big" alt=""></div>
+<p id="tip">Tap a word to hear it.</p>
+<div id="speech"></div>
+<div class="actions"><button id="listen">Listen to the line</button></div>
+</div>
+<button id="dismiss" class="gold" autofocus>Back to comic</button>
+</dialog>
 <script>
-const total=11, page=document.querySelector('#page'), prev=document.querySelector('#prev'), next=document.querySelector('#next');
-const preload=new Image();
-let current=1, start;
-function show(n){
-  current=Math.max(1,Math.min(total,n));
-  page.src=current+'.jpg';
-  page.alt=current===1?'Mech Trainer, Finding the Magic Key by Oliver Kim':'Finding the Magic Key, story page '+(current-1);
-  document.querySelector('output').textContent=current+' / '+total;
-  prev.disabled=current===1;
-  next.textContent=current===total?'Restart':'Next ›';
-  if(current<total)preload.src=(current+1)+'.jpg';
-  if(window.scrollY)window.scrollTo(0,0);
+const panels=[[{"x":300,"y":216,"w":465,"h":43,"lines":["Mech Trainer   •   Finding the Magic Key"],"kind":"dark","tip":null,"sz":22,"angle":0,"actual":22},{"x":301,"y":852,"w":416,"h":52,"lines":["Created by Oliver Kim"],"kind":"credit","tip":null,"sz":28,"angle":0,"actual":28}],[{"x":302,"y":148,"w":259,"h":38,"lines":["Jasper   •   Robot Catcher"],"kind":"dark","tip":null,"sz":20,"angle":0,"actual":19.3},{"x":86,"y":159,"w":158,"h":37,"lines":["Jasper is six."],"kind":"yellow","tip":null,"sz":21,"angle":0,"actual":19.6},{"x":106,"y":239,"w":177,"h":117,"lines":["I want to be","the Master","Robot","Catcher!"],"kind":"oval","tip":null,"sz":16.6,"angle":0,"actual":15.8},{"x":122,"y":333,"w":143,"h":83,"lines":["I’ll catch","them all!"],"kind":"oval","tip":[178,381],"sz":22,"angle":0,"actual":21.1},{"x":92,"y":586,"w":116,"h":77,"lines":["Too","slow!"],"kind":"bot","tip":[176,644],"sz":26,"angle":0,"actual":22.9},{"x":522,"y":741,"w":96,"h":70,"lines":["Oops!"],"kind":"oval","tip":[488,788],"sz":25,"angle":0,"actual":23.9}],[{"x":93,"y":131,"w":161,"h":112,"lines":["He goes","under the","bridge!"],"kind":"oval","tip":[73,204],"sz":23,"angle":0,"actual":21.9},{"x":74,"y":337,"w":143,"h":107,"lines":["I’ll aim","in front","of him."],"kind":"oval","tip":[70,412],"sz":22,"angle":0,"actual":20.9},{"x":81,"y":739,"w":130,"h":87,"lines":["Got you,","Blue!"],"kind":"oval","tip":[66,798],"sz":23,"angle":0,"actual":22.0},{"x":508,"y":723,"w":116,"h":96,"lines":["Good","catch,","kid!"],"kind":"bot","tip":[420,665],"sz":24,"angle":0,"actual":19.4}],[{"x":72,"y":197,"w":112,"h":80,"lines":["Hop,","Pots!"],"kind":"oval","tip":[92,250],"sz":23,"angle":0,"actual":22.0},{"x":516,"y":279,"w":122,"h":35,"lines":["Boing!"],"kind":"sound","tip":null,"sz":21,"angle":7,"actual":18.2},{"x":73,"y":456,"w":133,"h":96,"lines":["Go,","Ninja","Star!"],"kind":"oval","tip":[88,516],"sz":22,"angle":0,"actual":18.5},{"x":516,"y":541,"w":92,"h":35,"lines":["Zip!"],"kind":"sound","tip":null,"sz":21,"angle":7,"actual":18.2},{"x":295,"y":768,"w":171,"h":101,"lines":["Three bots","on my","team!"],"kind":"oval","tip":[291,834],"sz":22,"angle":0,"actual":19.6}],[{"x":97,"y":92,"w":187,"h":166,"lines":["I want to","train so I","can beat","the big","boss!"],"kind":"oval","tip":[91,203],"sz":23,"angle":0,"actual":19.9},{"x":505,"y":134,"w":126,"h":128,"lines":["Then","find","Twin","Blade."],"kind":"bot","tip":[395,126],"sz":23,"angle":0,"actual":19.8},{"x":184,"y":322,"w":137,"h":70,"lines":["He’s our","best bot."],"kind":"bot","tip":null,"sz":22,"angle":0,"actual":20.6},{"x":193,"y":403,"w":148,"h":92,"lines":["He’s locked","in Rainbow","Castle."],"kind":"bot","tip":[93,441],"sz":20,"angle":0,"actual":18.5},{"x":147,"y":635,"w":140,"h":95,"lines":["The key","is on","Lava Hill."],"kind":"bot","tip":[75,709],"sz":22,"angle":0,"actual":19.2},{"x":537,"y":779,"w":96,"h":75,"lines":["Let’s","go!"],"kind":"oval","tip":[495,826],"sz":23,"angle":0,"actual":21.3}],[{"x":64,"y":117,"w":106,"h":82,"lines":["The","key!"],"kind":"oval","tip":[53,179],"sz":25,"angle":0,"actual":23.5},{"x":291,"y":125,"w":115,"h":60,"lines":["Hop in!"],"kind":"oval","tip":[262,169],"sz":22,"angle":0,"actual":21.1},{"x":162,"y":374,"w":131,"h":37,"lines":["Vroom!"],"kind":"sound","tip":null,"sz":22,"angle":8,"actual":19.6},{"x":82,"y":578,"w":124,"h":82,"lines":["My","key!"],"kind":"bot","tip":[156,650],"sz":29,"angle":0,"actual":24.6}],[{"x":317,"y":42,"w":104,"h":39,"lines":["Hiss!"],"kind":"inside","tip":null,"sz":23,"angle":6,"actual":20.9},{"x":518,"y":197,"w":127,"h":95,"lines":["Pots,","cool him","off!"],"kind":"oval","tip":[465,247],"sz":21,"angle":0,"actual":18.3},{"x":84,"y":366,"w":162,"h":96,"lines":["Ninja Star,","hit it","my way!"],"kind":"oval","tip":[0,429],"sz":21,"angle":0,"actual":18.5},{"x":162,"y":641,"w":118,"h":84,"lines":["Got a","snack?"],"kind":"oval","tip":[135,707],"sz":22,"angle":0,"actual":21.1},{"x":537,"y":700,"w":94,"h":68,"lines":["Yes!"],"kind":"oval","tip":[485,741],"sz":25,"angle":0,"actual":23.9}],[{"x":83,"y":32,"w":152,"h":56,"lines":["At Rainbow","Castle…"],"kind":"yellow","tip":null,"sz":19,"angle":0,"actual":15.9},{"x":99,"y":147,"w":117,"h":100,"lines":["I see","the","lock!"],"kind":"oval","tip":[136,214],"sz":22,"angle":0,"actual":19.4},{"x":78,"y":281,"w":133,"h":54,"lines":["Click!"],"kind":"bot","tip":null,"sz":27,"angle":7,"actual":27},{"x":480,"y":461,"w":141,"h":100,"lines":["Want me","on your","team?"],"kind":"bot","tip":[350,490],"sz":23,"angle":0,"actual":20.3},{"x":482,"y":555,"w":125,"h":77,"lines":["Catch","me!"],"kind":"bot","tip":[360,516],"sz":25,"angle":0,"actual":22.9},{"x":155,"y":813,"w":116,"h":85,"lines":["Twin","Blade!"],"kind":"oval","tip":[226,856],"sz":23,"angle":0,"actual":22.0}],[{"x":77,"y":163,"w":118,"h":74,"lines":["Aim in","front…"],"kind":"oval","tip":[96,205],"sz":21,"angle":0,"actual":20.1},{"x":516,"y":313,"w":121,"h":56,"lines":["I’m in!"],"kind":"bot","tip":[414,340],"sz":25,"angle":0,"actual":25},{"x":84,"y":452,"w":92,"h":68,"lines":["Got","you!"],"kind":"oval","tip":[108,492],"sz":21,"angle":0,"actual":19.1},{"x":81,"y":582,"w":151,"h":34,"lines":["Time to train!"],"kind":"yellow","tip":null,"sz":19,"angle":0,"actual":17.6},{"x":225,"y":616,"w":111,"h":62,"lines":["Can you","beat us?"],"kind":"bot","tip":[164,666],"sz":19,"angle":0,"actual":17.9}],[{"x":553,"y":34,"w":89,"h":54,"lines":["Whoa!"],"kind":"oval","tip":[551,72],"sz":21,"angle":0,"actual":20.1},{"x":64,"y":154,"w":135,"h":108,"lines":["Pots,","freeze","the lava!"],"kind":"oval","tip":[58,226],"sz":22,"angle":0,"actual":21.0},{"x":73,"y":440,"w":146,"h":124,"lines":["Ninja Star,","make him","look","up!"],"kind":"oval","tip":[47,522],"sz":21,"angle":0,"actual":17.2},{"x":358,"y":451,"w":80,"h":53,"lines":["Yum!"],"kind":"oval","tip":[393,414],"sz":21,"angle":0,"actual":20.1},{"x":50,"y":698,"w":99,"h":96,"lines":["Blue,","fly","low!"],"kind":"oval","tip":[31,796],"sz":22,"angle":0,"actual":18.5},{"x":550,"y":638,"w":90,"h":71,"lines":["My","turn!"],"kind":"oval","tip":[527,698],"sz":21,"angle":0,"actual":20.0}],[{"x":390,"y":98,"w":140,"h":34,"lines":["Whoosh!"],"kind":"sound","tip":null,"sz":21,"angle":7,"actual":17.6},{"x":552,"y":55,"w":88,"h":75,"lines":["You","win!"],"kind":"oval","tip":[533,105],"sz":23,"angle":0,"actual":21.3},{"x":57,"y":210,"w":96,"h":74,"lines":["We","did it!"],"kind":"oval","tip":[81,259],"sz":22,"angle":0,"actual":21.0},{"x":276,"y":378,"w":164,"h":83,"lines":["The big boss","lives in that","old castle."],"kind":"bot","tip":[185,433],"sz":19,"angle":0,"actual":16.5},{"x":286,"y":460,"w":139,"h":65,"lines":["It’s full","of knights."],"kind":"bot","tip":[198,433],"sz":21,"angle":0,"actual":18.9},{"x":79,"y":606,"w":138,"h":36,"lines":["Who is he?"],"kind":"yellow","tip":null,"sz":21,"angle":0,"actual":18.9},{"x":96,"y":663,"w":171,"h":57,"lines":["I’ll train till","I can beat him!"],"kind":"yellow","tip":null,"sz":19,"angle":0,"actual":16.3},{"x":463,"y":873,"w":263,"h":40,"lines":["To be continued…"],"kind":"dark","tip":null,"sz":24,"angle":0,"actual":21.6}]];
+const $=id=>document.getElementById(id);
+const page=$('page'),sheet=$('sheet'),type=$('type'),targets=$('targets'),zoom=$('zoom'),pdf=$('download');
+const total=panels.length,preload=new Image(),preloadType=new Image();
+const layer=n=>'help/layer-'+String(n).padStart(2,'0')+'.png';
+let current=1,start=null,assisted=new URLSearchParams(location.search).get('mode')==='help',revision=0;
+function say(value){
+ if(!('speechSynthesis' in window))return;
+ const utterance=new SpeechSynthesisUtterance(value.replaceAll('•','. '));
+ utterance.lang='en-US';utterance.rate=.82;
+ speechSynthesis.cancel();speechSynthesis.speak(utterance);
 }
-prev.onclick=()=>show(current-1);
-next.onclick=()=>show(current===total?1:current+1);
+function enlarge(d){
+ $('detail').hidden=false;$('guide').hidden=true;
+ const w=d.w+Math.abs(d.angle)*.018*d.h,h=d.h+Math.abs(d.angle)*.018*d.w;
+ const focus=$('focus'),big=$('big');
+ focus.style.aspectRatio=w+'/'+h;
+ focus.style.width='min(100%, '+(58*w/h)+'dvh)';
+ focus.style.background=['dark','credit','sound'].includes(d.kind)?'#101d36':d.kind==='yellow'?'#ffdb6f':'white';
+ big.style.width=(600/w*100)+'%';
+ big.style.left=((w/2-d.x)/w*100)+'%';big.style.top=((h/2-d.y)/h*100)+'%';
+ big.src=layer(current);big.alt=d.lines.join(' ');
+ $('speech').replaceChildren();
+ const sound='speechSynthesis' in window;
+ $('listen').hidden=$('tip').hidden=$('speech').hidden=!sound;
+ if(sound){
+  for(const word of d.lines.join(' ').match(/[A-Za-z’]+/g)){
+   const b=document.createElement('button');b.textContent=word;b.onclick=()=>say(word.toLowerCase()==='lives'?'he lives':word);$('speech').append(b);
+  }
+  $('listen').onclick=()=>say(d.lines.join(' '));
+ }
+ zoom.showModal();
+}
+$('key').onclick=()=>{$('guide').hidden=false;$('detail').hidden=true;zoom.showModal()};
+$('dismiss').onclick=()=>zoom.close();
+zoom.onclose=()=>window.speechSynthesis?.cancel();
+zoom.onclick=e=>{if(e.target===zoom){const b=zoom.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)zoom.close()}};
+function show(n){
+ const ticket=++revision;
+ const moved=n!==current;
+ current=Math.max(1,Math.min(total,n));
+ if(page.getAttribute('src')!==current+'.jpg')page.src=current+'.jpg';
+ const entries=panels[current-1];
+ page.alt=(current===1?'Cover. ':'Page '+(current-1)+'. ')+entries.map(d=>d.lines.join(' ')).join(' ');
+ document.querySelector('output').textContent=current+' / '+total;
+ $('prev').disabled=current===1;
+ $('next').textContent=current===total?'Restart':'Next ›';
+ $('plain').setAttribute('aria-pressed',String(!assisted));
+ $('help').setAttribute('aria-pressed',String(assisted));$('key').hidden=!assisted;
+ pdf.href=assisted?'reading-help.pdf':'book.pdf';
+ pdf.download=assisted?'Finding-the-Magic-Key-Reading-Help.pdf':'Mech-Trainer-Finding-the-Magic-Key.pdf';
+ pdf.setAttribute('aria-label',assisted?'Download reading help PDF':'Download plain PDF');
+ type.hidden=targets.hidden=true;targets.replaceChildren();$('status').textContent='';
+ const url=new URL(location.href);
+ if(assisted)url.searchParams.set('mode','help');else url.searchParams.delete('mode');
+ if(current===1)url.searchParams.delete('page');else url.searchParams.set('page',current);
+ history.replaceState(null,'',url);
+ if(assisted){
+  $('status').textContent='Loading reading help…';
+  const draw=()=>{
+   if(ticket!==revision)return;
+   type.hidden=targets.hidden=false;$('status').textContent='';
+   for(const d of entries){
+    const b=document.createElement('button');b.setAttribute('aria-label','Enlarge '+d.lines.join(' '));b.title='Tap to enlarge';
+    Object.assign(b.style,{left:(d.x-d.w/2)/6+'%',top:(d.y-d.h/2)/9+'%',width:d.w/6+'%',height:d.h/9+'%',transform:'rotate('+(-d.angle)+'deg)'});
+    b.onclick=()=>enlarge(d);targets.append(b);
+   }
+  };
+  type.onload=draw;type.onerror=()=>{if(ticket===revision)$('status').textContent='Reading help could not load. Tap Reading Help to retry.'};
+  type.src=layer(current);
+  if(type.complete&&type.naturalWidth){type.onload=null;draw()}
+ }
+ if(current<total){preload.src=(current+1)+'.jpg';if(assisted)preloadType.src=layer(current+1)}
+ if(moved&&window.scrollY)window.scrollTo(0,0);
+}
+$('plain').onclick=()=>{assisted=false;show(current)};
+$('help').onclick=()=>{assisted=true;show(current)};
+$('prev').onclick=()=>show(current-1);
+$('next').onclick=()=>show(current===total?1:current+1);
 document.addEventListener('keydown',e=>{
-  if(e.altKey||e.ctrlKey||e.metaKey)return;
-  if(e.key==='ArrowRight')show(current+1);
-  if(e.key==='ArrowLeft')show(current-1);
+ if(zoom.open||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowRight')show(current+1);
+ if(e.key==='ArrowLeft')show(current-1);
 });
-page.addEventListener('touchstart',e=>{
-  start=e.touches.length===1 && window.visualViewport?.scale===1 ? e.touches[0]:null;
+sheet.addEventListener('touchstart',e=>{
+ start=e.touches.length===1&&(window.visualViewport?.scale??1)===1?e.touches[0]:null;
 },{passive:true});
-page.addEventListener('touchend',e=>{
-  if(!start)return;
-  const dx=e.changedTouches[0].clientX-start.clientX, dy=e.changedTouches[0].clientY-start.clientY;
-  start=null;
-  if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.5)show(current-Math.sign(dx));
+sheet.addEventListener('touchend',e=>{
+ if(!start)return;
+ const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
+ start=null;
+ if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)show(current-Math.sign(dx));
 });
-show(1);
+show(parseInt(new URLSearchParams(location.search).get('page'),10)||1);
 </script>
 </body>
 </html>
