@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Review · Kids Learning</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="phonics.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header class="header">
+  <a href="../index.html" class="home">← Kids Learning</a>
+  <h1>📖 Word Review</h1>
+  <p>Practice words from your next story.</p>
+</header>
+<main>
+  <section class="card entry">
+    <h2>Add a word</h2>
+    <form id="word-form">
+      <label for="word-input" class="sr-only">Enter one word</label>
+      <input id="word-input" type="text" placeholder="e.g. rain" spellcheck="false" autocapitalize="none" autocomplete="off" enterkeyhint="done" maxlength="48" required>
+      <button id="add" type="submit" class="primary">+ Add word</button>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+  </section>
+  <section class="card review">
+    <div class="section-head">
+      <div><h2>Review list <span id="count" class="count">0</span></h2><small>Temporary list for this tab</small></div>
+      <button id="clear" class="secondary" disabled>Clear all</button>
+    </div>
+    <div class="toolbar">
+      <button class="primary" id="start" disabled>Practice flashcards</button>
+      <label class="toggle"><input type="checkbox" id="marks" checked> Sound-tracking marks</label>
+    </div>
+    <div id="empty" class="empty">Add a word above to begin.</div>
+    <div id="list" class="list"></div>
+  </section>
+  <section id="flash" class="card flash" hidden aria-label="Flashcard practice">
+    <div class="section-head"><h2>Flashcards</h2><button class="secondary" id="exit">Back to list</button></div>
+    <div class="progress"><span id="position"></span><span id="round"></span></div>
+    <div class="track"><div id="fill"></div></div>
+    <div id="flash-word" class="flash-word"></div>
+    <button id="reveal" class="primary reveal">Show reading help</button>
+    <div id="flash-help" class="flash-help" hidden></div>
+    <div class="flash-actions">
+      <button id="previous" class="secondary">← Previous</button>
+      <button id="listen-flash" class="secondary">🔊 Listen</button>
+      <button id="next" class="primary">Next →</button>
+    </div>
+    <button id="shuffle" class="secondary">Shuffle words</button>
+  </section>
+  <details class="card guide">
+    <summary>How to read the markings</summary>
+    <div class="legend">
+      <div><b class="demo">ā</b><p><strong>Long vowel</strong><br>Say its letter name.</p></div>
+      <div><b class="demo">k<span class="mute">e</span></b><p><strong>Small letter</strong><br>Skip its sound.</p></div>
+      <div><b class="demo"><span class="joined">sh</span></b><p><strong>Sound team</strong><br>Read the group together.</p></div>
+      <div><b class="demo">● ▸</b><p><strong>Sound tracker</strong><br>Stretch a dot sound; say an arrow sound quickly. Blend left to right.</p></div>
+      <div><b class="demo cue-demo">oo<small>oo (book)</small></b><p><strong>Special sound</strong><br>Use the cue below when the usual sound does not fit.</p></div>
+    </div>
+    <p class="note">DISTAR-inspired, not an official font or exact reproduction of the book. The original system is not exhaustive. This tool extends it with sound cues for irregular spellings, based on US English pronunciation. Check the pronunciation against your story, especially for words with more than one reading. The Listen button uses your device's speech voice and may choose a different reading of a word.</p>
+    <p class="note">Pronunciations: <a href="https://github.com/cmusphinx/cmudict" target="_blank" rel="noopener noreferrer">CMU Pronouncing Dictionary</a> · <a href="dict/LICENSE.txt">license</a>. Words not in the dictionary are shown without guessed markings.</p>
+  </details>
+</main>
+<footer>Home reading practice · No account needed</footer>
+</body>
+</html>
