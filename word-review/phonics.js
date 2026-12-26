@@ -42,10 +42,10 @@
   add('ou','UW','cue',0);add('ou','AH','cue',0);add('ou','UH','cue',0);add('ou','OW','cue',1);add('ough','OW','cue',0);add('ough','UW','cue',0);add('ough','AO','cue',0);add('ough','AW','cue',0);add('ough','AH F','cue',0);add('ough','AO F','cue',0);
   add('au','AE','cue',1);add('ai','EH','cue',1);add('oa','AO','cue',1);add('oo','AH','cue',1);add('al','AO L','cue',1);add('all','AO L','cue',0);add('all','AA L','cue',1);add('alk','AO K','cue',0);add('alk','AA K','cue',1);
   add('ew','Y UW','cue',0);add('eu','Y UW','cue',1);add('eau','OW','cue',1);
-  add('wa','W AA','cue',4);add('qu','K','cue',1);add('wh','HH','cue',0);add('rh','R','silent-last',1);
+  add('wa','W AA','cue',4);add('qu','K','cue',1);add('wh','HH','silent-first',0);add('rh','R','silent-last',1);
   add('ed','T','cue',0);add('ed','D','cue',0);add('ed','IH D','joined',1);add('ed','AH D','cue',1);
   add('le','AH L','cue',0);add('el','AH L','cue',0);add('en','AH N','cue',0);add('em','AH M','cue',0);
-  add('st','S','cue',2);add('bt','T','silent-first',1);add('lf','F','silent-first',1);add('lm','M','silent-first',1);
+  add('st','S','silent-last',1);add('bt','T','silent-first',1);add('lf','F','silent-first',1);add('lm','M','silent-first',1);
   add('f','V','cue',2);add('t','CH','cue',2);add('d','JH','cue',2);add('n','NG','cue',1);
   add('es','IH Z','cue',1);add('es','AH Z','cue',1);
   add("'","","punct",0);add("-","","punct",0);
@@ -53,7 +53,7 @@
   add('one','W AH N','cue',0);add('once','W AH N S','cue',0);add('wo','UW','silent-first-cue',0);
   add('e','IY','long',1);add('a','EY','long',1);add('oo','AO','cue',2);
   add('oul','UH','cue-silent-last',0);add('ie','EH','silent-first',0);add('eo','IY','long-first',0);add('ough','AA F','cue',0);add('our','AW ER','joined',0);add('h','','silent',1);
-  add('al','AE L','joined',1);add('a','IH','cue',2);add('i','EH','cue',2);add('e','UH','cue',2);add('o','IH','cue',2);add('a','IH','cue',2);
+  add('al','AE L','joined',1);add('ee','IH','cue',0);add('uy','AY','cue',0);add('eir','EH R','cue',0);add('eye','AY','cue',0);add('u','IH','cue',1);add('sl','L','silent-first',1);add('sw','S','silent-last',1);add('a','IH','cue',2);add('i','EH','cue',2);add('e','UH','cue',2);add('o','IH','cue',2);add('a','IH','cue',2);
   const labels={AA:'ah',AE:'ă',AH:'uh',AO:'aw',AW:'ow',AY:'ī',B:'b',CH:'ch',D:'d',DH:'th (voiced)',EH:'ĕ',ER:'er',EY:'ā',F:'f',G:'g',HH:'h',IH:'ĭ',IY:'ē',JH:'j',K:'k',L:'l',M:'m',N:'n',NG:'ng',OW:'ō',OY:'oy',P:'p',R:'r',S:'s',SH:'sh',T:'t',TH:'th',UH:'oo (book)',UW:'oo (moon)',V:'v',W:'w',Y:'y',Z:'z',ZH:'zh'};
   const example={AA:'hot',AE:'cat',AH:'cup / about',AO:'saw',AW:'cow',AY:'bike',EH:'bed',ER:'bird',EY:'cake',IH:'sit',IY:'see',OW:'go',OY:'boy',UH:'book',UW:'moon',DH:'this',TH:'thin',ZH:'vision'};
   const sound=p=>labels[p.replace(/[012]/g,'')]||p;
@@ -71,7 +71,7 @@
         for(const r of list) {
           if(r.letters==='h'&&r.type==='silent'&&i!==0)continue;
           if(r.letters==='e'&&r.type==='silent'&&end!==word.length&&!['s','d'].includes(word.slice(end,end+1)))continue;
-          if(r.type==='silent-first'&&['kn','wr','gn'].includes(r.letters)&&i!==0&&word[i-1]!=='-')continue;
+          if(r.type==='silent-first'&&['kn','wr'].includes(r.letters)&&i!==0&&word[i-1]!=='-')continue;
           if(!r.phones.every((p,k)=>ps[j+k]===p))continue;
           const tail=search(end,j+r.phones.length);if(!tail)continue;
           let cost=r.cost+tail.cost+0.025;
